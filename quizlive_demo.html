@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuizLive - Bản demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#0b1024;color:#f8fafc;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;border-bottom:1px solid #26304f}
+.logo{font-weight:900;font-size:22px;letter-spacing:.5px}.logo span{color:#67e8f9}
+.pill{background:#172554;border:1px solid #334b85;border-radius:99px;padding:8px 13px;font-size:13px;color:#bfdbfe}
+main{width:min(1050px,92vw);margin:32px auto}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{border:1px solid #34405f;background:#151d38;color:#cbd5e1;border-radius:12px;padding:10px 15px;cursor:pointer;font-weight:700}
+.tab.active{background:#2563eb;border-color:#60a5fa;color:white}
+.panel{background:#121a33;border:1px solid #293655;border-radius:24px;padding:clamp(18px,4vw,34px);box-shadow:0 20px 70px #0005}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.center{text-align:center}.muted{color:#a8b4ce}.big{font-size:clamp(30px,5vw,48px);font-weight:900;margin:8px 0}
+.qr{width:190px;height:190px;background:white;border-radius:16px;margin:18px auto;padding:10px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}.code{font-size:32px;letter-spacing:7px;font-weight:900;color:#67e8f9}
+.btn{border:0;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:800;cursor:pointer;background:#2563eb;color:white}.btn:hover{filter:brightness(1.12)}.btn.alt{background:#263653}.btn.green{background:#059669}.btn:disabled{opacity:.45;cursor:not-allowed}
+input{width:100%;background:#0b1228;color:white;border:1px solid #405071;border-radius:12px;padding:14px;font-size:16px;margin:8px 0 14px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.answer{background:#1e2a4a;color:white;border:2px solid #3b4b70;border-radius:14px;padding:18px;text-align:left;font-size:16px;cursor:pointer}.answer:hover{border-color:#67e8f9}.answer.chosen{background:#1d4ed8;border-color:#93c5fd}
+.list{display:grid;gap:10px}.person{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:#1a2542;border-radius:12px}.tag{color:#93c5fd;font-size:13px}
+.notice{background:#172554;border:1px solid #31518f;color:#dbeafe;border-radius:12px;padding:12px;font-size:13px;line-height:1.5}
+.hidden{display:none!important}.podium{display:flex;align-items:end;justify-content:center;gap:12px;margin:28px auto 10px;max-width:600px}.pod{width:30%;border-radius:14px 14px 6px 6px;padding:15px 7px;text-align:center;color:#0b1024;font-weight:900}.p1{height:170px;background:linear-gradient(#fde68a,#d69e21)}.p2{height:130px;background:linear-gradient(#e2e8f0,#94a3b8)}.p3{height:105px;background:linear-gradient(#fdba74,#b87333)}.medal{font-size:30px}
+footer{text-align:center;color:#71809e;font-size:12px;padding:25px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.answers{grid-template-columns:1fr}.qr{width:160px;height:160px}}
+</style></head>
+<body>
+<header><div class="logo">QUIZ<span>LIVE</span></div><div class="pill">BẢN DEMO • PHÒNG #4821</div></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-view="host">🎤 Màn hình người dẫn</button>
+<button class="tab" data-view="player">📱 Màn hình người chơi</button>
+<button class="tab" data-view="board">🏆 Bảng xếp hạng</button>
+</div>
+<section id="host" class="panel">
+<div class="grid">
+<div class="center">
+<div class="pill">MỜI MỌI NGƯỜI THAM GIA</div><div class="big">Quét mã QR</div>
+<div class="qr" aria-label="QR minh họa"><svg viewBox="0 0 21 21" shape-rendering="crispEdges" id="qr"></svg></div>
+<div class="muted">Hoặc nhập mã phòng</div><div class="code">4821</div>
+<p class="muted">Tên trò chơi: Thử thách kiến thức tổng hợp</p>
+</div>
+<div>
+<h2>Người chơi đã tham gia <span id="count" class="tag">(3)</span></h2>
+<div id="players" class="list"></div>
+<div class="notice" style="margin:16px 0">Đây là bản xem thử giao diện. QR đang là hình minh họa, chưa dẫn đến phòng chơi trực tuyến.</div>
+<button class="btn" onclick="go('player')">Thử vào chơi →</button>
+<button class="btn alt" onclick="go('board')">Xem bảng xếp hạng</button>
+</div></div>
+</section>
+<section id="player" class="panel hidden">
+<div class="pill">THAM GIA PHÒNG #4821</div><h1>Xin chào, người chơi!</h1>
+<label for="name" class="muted">Tên hiển thị</label><input id="name" value="Người chơi mới" maxlength="18">
+<button class="btn" onclick="join()">Tham gia trò chơi</button>
+<div id="playArea" class="hidden">
+<div class="tag" id="qnum">CÂU 1/3</div><h2 id="question" class="big" style="font-size:28px"></h2>
+<div id="answers" class="answers"></div><div id="feedback" class="notice hidden"></div>
+<button id="next" class="btn green hidden" onclick="next()">Câu tiếp theo →</button>
+</div>
+</section>
+<section id="board" class="panel hidden center">
+<div class="pill">KẾT QUẢ CHUNG CUỘC</div><h1 class="big">🏆 VINH DANH TOP 3</h1>
+<p class="muted">Bảng xếp hạng mẫu theo điểm số</p>
+<div class="podium" id="podium"></div>
+<div class="list" id="ranklist" style="max-width:620px;margin:22px auto;text-align:left"></div>
+<button class="btn" onclick="go('host')">Quay lại màn hình chính</button>
+</section>
+</main><footer>QUIZLIVE DEMO • Giao diện minh họa cho trò chơi thuyết trình</footer>
+<script>
+const samplePlayers=[{name:"Minh Anh",score:280},{name:"Hoàng Nam",score:250},{name:"Thu Hà",score:220}];
+let players=[...samplePlayers], q=0, chosen=false, playerName="Người chơi mới", added=false;
+const qs=[
+{q:"CPU là viết tắt của cụm từ nào?",a:["Central Processing Unit","Computer Personal Unit","Control Program Utility","Central Program User"],c:0,e:"CPU là bộ xử lý trung tâm của máy tính."},
+{q:"Một byte bằng bao nhiêu bit?",a:["4 bit","8 bit","16 bit","32 bit"],c:1,e:"1 byte = 8 bit."},
+{q:"Hệ nhị phân sử dụng những chữ số nào?",a:["0 và 1","1 và 2","0 đến 9","A và B"],c:0,e:"Hệ nhị phân chỉ dùng hai chữ số 0 và 1."}
+];
+function go(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));if(id==='host')renderPlayers();if(id==='board')renderBoard()}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.view));
+function renderPlayers(){document.getElementById('count').textContent=`(${players.length})`;document.getElementById('players').innerHTML=players.map(p=>`<div class="person"><span>👤 ${p.name}</span><span class="tag">Đã vào phòng</span></div>`).join('')}
+function join(){playerName=document.getElementById('name').value.trim()||'Người chơi';if(!added){players.push({name:playerName,score:0});added=true}document.getElementById('playArea').classList.remove('hidden');q=0;renderQ()}
+function renderQ(){chosen=false;let item=qs[q];document.getElementById('qnum').textContent=`CÂU ${q+1}/${qs.length}`;document.getElementById('question').textContent=item.q;document.getElementById('feedback').classList.add('hidden');document.getElementById('next').classList.add('hidden');document.getElementById('answers').innerHTML=item.a.map((a,i)=>`<button class="answer" onclick="answer(${i},this)">${"ABCD"[i]}. ${a}</button>`).join('')}
+function answer(i,el){if(chosen)return;chosen=true;let item=qs[q];document.querySelectorAll('.answer').forEach((b,j)=>{b.disabled=true;if(j===item.c)b.style.borderColor='#34d399'});let ok=i===item.c;document.getElementById('feedback').textContent=(ok?'Chính xác! +100 điểm. ':'Chưa đúng. ')+item.e;document.getElementById('feedback').classList.remove('hidden');document.getElementById('next').classList.remove('hidden');if(ok){let p=players.find(p=>p.name===playerName);if(p)p.score+=100}}
+function next(){q++;if(q<qs.length)renderQ();else{document.getElementById('question').textContent='Bạn đã hoàn thành!';document.getElementById('answers').innerHTML='';document.getElementById('feedback').textContent='Cảm ơn bạn đã tham gia. Mở tab Bảng xếp hạng để xem kết quả demo.';document.getElementById('next').classList.add('hidden');document.getElementById('feedback').classList.remove('hidden')}}
+function renderBoard(){let sorted=[...players].sort((a,b)=>b.score-a.score);let podium=sorted.slice(0,3);let order=[podium[1],podium[0],podium[2]];let cls=['p2','p1','p3'],med=['🥈','🥇','🥉'];document.getElementById('podium').innerHTML=order.map((p,i)=>p?`<div class="pod ${cls[i]}"><div class="medal">${med[i]}</div><div>${p.name}</div><div>${p.score} điểm</div></div>`:'').join('');document.getElementById('ranklist').innerHTML=sorted.map((p,i)=>`<div class="person"><b>#${i+1}　${p.name}</b><strong>${p.score} điểm</strong></div>`).join('')}
+function drawQR(){let svg=document.getElementById('qr');let ns='http://www.w3.org/2000/svg';let rect=(x,y,w,h)=>{let r=document.createElementNS(ns,'rect');r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('fill','#111827');svg.appendChild(r)};let finder=(x,y)=>{rect(x,y,7,7);let r=document.createElementNS(ns,'rect');r.setAttribute('x',x+1);r.setAttribute('y',y+1);r.setAttribute('width',5);r.setAttribute('height',5);r.setAttribute('fill','white');svg.appendChild(r);rect(x+2,y+2,3,3)};finder(1,1);finder(13,1);finder(1,13);for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(((x*7+y*11+x*y)%5)<2)rect(x,y,1,1)}}drawQR();renderPlayers();renderBoard();
+</script></body></html>
